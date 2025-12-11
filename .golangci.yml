@@ -1,0 +1,174 @@
+run:
+  timeout: 5m
+  tests: true
+  modules-download-mode: readonly
+
+linters:
+  enable:
+    # Enabled by default
+    - errcheck      # Check for unchecked errors
+    - gosimple      # Simplify code
+    - govet         # Vet examines Go source code
+    - ineffassign   # Detect ineffectual assignments
+    - staticcheck   # Go static analysis
+    - unused        # Check for unused code
+    
+    # Additional recommended linters
+    - gofmt         # Check code formatting
+    - goimports     # Check import formatting
+    - gocritic      # Comprehensive Go linter
+    - gosec         # Security issues
+    - gocyclo       # Cyclomatic complexity
+    - dupl          # Code duplication
+    - misspell      # Spelling mistakes
+    - unconvert     # Unnecessary type conversions
+    - unparam       # Unused function parameters
+    - nakedret      # Naked returns in long functions
+    - prealloc      # Slice preallocation
+    - exportloopref # Exported loop variable reference
+    - nolintlint    # Ill-formed nolint directives
+    - revive        # Fast, configurable, extensible linter
+    - stylecheck    # Replacement for golint
+    - typecheck     # Type checking
+    - bodyclose     # HTTP response body close
+    - nilerr        # Check nil error returns
+    - errname       # Error naming conventions
+    - errorlint     # Error wrapping
+    - goconst       # Repeated strings that could be constants
+    - godot         # Check comments end in period
+    - gofumpt       # Stricter gofmt
+    - whitespace    # Whitespace issues
+
+  disable:
+    - exhaustive    # Can be too strict
+    - exhaustruct   # Can be too strict
+    - funlen        # Function length can vary
+    - lll           # Line length - handled by gofumpt
+    - wsl           # Whitespace - handled by gofumpt
+    - nlreturn      # Too opinionated
+    - testpackage   # Not always necessary
+    - paralleltest  # Not always applicable
+    - tparallel     # Not always applicable
+
+linters-settings:
+  errcheck:
+    check-type-assertions: true
+    check-blank: true
+    exclude-functions:
+      - (io.Closer).Close
+      - (*database/sql.Rows).Close
+      - (*database/sql.Stmt).Close
+
+  govet:
+    enable-all: true
+    disable:
+      - shadow  # Can be too strict
+
+  gocyclo:
+    min-complexity: 15
+
+  dupl:
+    threshold: 100
+
+  goconst:
+    min-len: 3
+    min-occurrences: 3
+
+  misspell:
+    locale: US
+
+  nakedret:
+    max-func-lines: 30
+
+  prealloc:
+    simple: true
+    range-loops: true
+    for-loops: true
+
+  gosec:
+    excludes:
+      - G404  # Use of weak random number generator - ok for non-crypto use
+
+  revive:
+    rules:
+      - name: blank-imports
+      - name: context-as-argument
+      - name: context-keys-type
+      - name: dot-imports
+      - name: error-return
+      - name: error-strings
+      - name: error-naming
+      - name: exported
+      - name: if-return
+      - name: increment-decrement
+      - name: var-naming
+      - name: var-declaration
+      - name: package-comments
+      - name: range
+      - name: receiver-naming
+      - name: time-naming
+      - name: unexported-return
+      - name: indent-error-flow
+      - name: errorf
+      - name: empty-block
+      - name: superfluous-else
+      - name: unused-parameter
+      - name: unreachable-code
+      - name: redefines-builtin-id
+
+  stylecheck:
+    checks: ["all", "-ST1000", "-ST1003"]  # Allow non-capitalized errors, MixedCaps
+
+  errorlint:
+    errorf: true
+    asserts: true
+    comparison: true
+
+  gofumpt:
+    extra-rules: true
+
+issues:
+  exclude-rules:
+    # Exclude some linters from running on tests files
+    - path: _test\.go
+      linters:
+        - gocyclo
+        - errcheck
+        - dupl
+        - gosec
+        - goconst
+        - funlen
+
+    # Exclude some linters from running on generated files
+    - path: ".*\\.pb\\.go"
+      linters:
+        - gocyclo
+        - errcheck
+        - dupl
+        - gosec
+        - stylecheck
+        - revive
+
+    # Exclude main.go from some checks
+    - path: cmd/collector/main\.go
+      linters:
+        - gocyclo
+
+  # Maximum issues count per one linter
+  max-issues-per-linter: 0
+
+  # Maximum count of issues with the same text
+  max-same-issues: 0
+
+  # Show all issues from a linter
+  new: false
+
+  # Fix found issues (if supported by the linter)
+  fix: false
+
+output:
+  format: colored-line-number
+  print-issued-lines: true
+  print-linter-name: true
+  uniq-by-line: true
+  sort-results: true
